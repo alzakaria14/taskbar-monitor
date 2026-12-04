@@ -60,6 +60,10 @@ public partial class OverlayWindow : Window
         UploadText.Text = $"↑ {ReadingFormatter.Speed(_networkReading.UploadBytesPerSecond)}";
         NetworkSeparator.Visibility = DownloadText.Visibility = UploadText.Visibility = _settings.ShowNetworkSpeed ? Visibility.Visible : Visibility.Collapsed;
         CpuText.FontSize = GpuText.FontSize = NetworkSeparator.FontSize = DownloadText.FontSize = UploadText.FontSize = _settings.FontSize;
+        // Reserve room for the longest usual readings so live values cannot resize
+        // the window and move its tray-adjacent position every polling interval.
+        CpuText.Width = GpuText.Width = _settings.FontSize * 8.5;
+        DownloadText.Width = UploadText.Width = _settings.FontSize * 8.5;
         var theme = _settings.Theme == DisplayTheme.Auto ? SystemTheme() : _settings.Theme;
         var background = theme == DisplayTheme.Light ? Colors.White : Color.FromRgb(13, 17, 23);
         Panel.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(_settings.BackgroundOpacity * 255), background.R, background.G, background.B));
