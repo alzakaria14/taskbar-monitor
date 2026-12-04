@@ -18,6 +18,8 @@ public sealed class AppSettings
     public int VerticalOffset { get; set; }
     public double BackgroundOpacity { get; set; } = 0.35;
     public string MonitorDevice { get; set; } = "";
+    public bool ShowNetworkSpeed { get; set; } = true;
+    public string NetworkAdapter { get; set; } = "";
     public string CpuDevice { get; set; } = "";
     public string CpuLoadSensor { get; set; } = "";
     public string CpuTemperatureSensor { get; set; } = "";

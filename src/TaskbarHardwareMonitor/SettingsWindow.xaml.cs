@@ -27,7 +27,7 @@ public partial class SettingsWindow : Window
     private readonly TextBlock _status;
     private bool _loading = true;
 
-    public SettingsWindow(AppSettings settings, Action save, Action refresh, IReadOnlyList<Win32Interop.DisplayMonitor> monitors, IReadOnlyList<DeviceChoice> devices)
+    public SettingsWindow(AppSettings settings, Action save, Action refresh, IReadOnlyList<Win32Interop.DisplayMonitor> monitors, IReadOnlyList<DeviceChoice> devices, IReadOnlyList<NetworkAdapterChoice> adapters)
     {
         InitializeComponent();
         _settings = settings;
@@ -53,6 +53,10 @@ public partial class SettingsWindow : Window
         _gpuCombo = Combo("GPU", Array.Empty<Option>(), settings.GpuDevice, v => { settings.GpuDevice = v; UpdateSensorOptions(); });
         _gpuLoadCombo = Combo("GPU load sensor", Array.Empty<Option>(), settings.GpuLoadSensor, v => settings.GpuLoadSensor = v);
         _gpuTempCombo = Combo("GPU temperature sensor", Array.Empty<Option>(), settings.GpuTemperatureSensor, v => settings.GpuTemperatureSensor = v);
+        Heading("Network");
+        Check("Show download and upload speed", settings.ShowNetworkSpeed, v => settings.ShowNetworkSpeed = v);
+        var networkCombo = Combo("Network adapter", Array.Empty<Option>(), settings.NetworkAdapter, v => settings.NetworkAdapter = v);
+        SetOptions(networkCombo, new[] { new Option("Automatic (all active adapters)", "") }.Concat(adapters.Select(adapter => new Option(adapter.Name, adapter.Id))), settings.NetworkAdapter);
         var refreshButton = new Button { Content = "Refresh hardware detection", Margin = new Thickness(0, 8, 0, 4), Padding = new Thickness(10, 6, 10, 6), HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
         refreshButton.Click += (_, _) => _refresh();
         Fields.Children.Add(refreshButton);

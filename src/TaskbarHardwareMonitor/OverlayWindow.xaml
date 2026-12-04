@@ -4,6 +4,9 @@
       <TextBlock x:Name="CpuText" Foreground="#7DD3FC" FontFamily="Segoe UI" FontSize="11" />
       <TextBlock Text="  |  " Foreground="#B8C3D1" FontFamily="Segoe UI" FontSize="11" />
       <TextBlock x:Name="GpuText" Foreground="#5EEAD4" FontFamily="Segoe UI" FontSize="11" />
+      <TextBlock x:Name="NetworkSeparator" Text="  |  " Foreground="#B8C3D1" FontFamily="Segoe UI" FontSize="11" />
+      <TextBlock x:Name="DownloadText" Foreground="#FDE68A" FontFamily="Segoe UI" FontSize="11" />
+      <TextBlock x:Name="UploadText" Foreground="#FDE68A" FontFamily="Segoe UI" FontSize="11" Margin="8,0,0,0" />
     </StackPanel>
   </Border>
 </Window>

@@ -16,10 +16,17 @@ Check(ReadingFormatter.Parts(reading, DisplayFormat.Compact) == ("C 18% 52°", "
 Check(ReadingFormatter.Parts(reading, DisplayFormat.TemperatureOnly) == ("CPU 52°C", "GPU N/A"), "temperature only");
 Check(ReadingFormatter.Parts(reading, DisplayFormat.UtilizationOnly) == ("CPU 18%", "GPU 41%"), "utilization only");
 Check(ReadingFormatter.Level(null, 80, 95) == TemperatureLevel.Normal && ReadingFormatter.Level(80, 80, 95) == TemperatureLevel.Warning && ReadingFormatter.Level(95, 80, 95) == TemperatureLevel.Critical, "temperature thresholds");
+Check(ReadingFormatter.Speed(null) == "N/A" && ReadingFormatter.Speed(0) == "0 B/s" && ReadingFormatter.Speed(2048) == "2.0 KB/s" && ReadingFormatter.Speed(2097152) == "2.0 MB/s", "network speed units");
+var sampler = new NetworkSpeedSampler();
+Check(sampler.Sample([new NetworkCounter("wifi", 1000, 2000)], 1, "") == default, "first network sample waits for a baseline");
+Check(sampler.Sample([new NetworkCounter("wifi", 3048, 3024)], 2, "") == new NetworkReading(1024, 512), "network speed uses elapsed time");
+Check(sampler.Sample([new NetworkCounter("wifi", 4000, 4000)], 1, "wifi") == default, "changing adapter resets network baseline");
+Check(sampler.Sample([new NetworkCounter("wifi", 5024, 5024)], 1, "wifi") == new NetworkReading(1024, 1024), "selected adapter speed");
+Check(sampler.Sample([new NetworkCounter("wifi", 10, 10)], 1, "wifi") == default, "counter reset does not produce negative speed");
 
-var settings = new AppSettings { StartWithWindows = false, RefreshSeconds = 5, GpuDevice = "/gpu-nvidia/0", HorizontalOffset = -17 };
+var settings = new AppSettings { StartWithWindows = false, RefreshSeconds = 5, GpuDevice = "/gpu-nvidia/0", HorizontalOffset = -17, ShowNetworkSpeed = false, NetworkAdapter = "wifi" };
 var copy = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;
-Check(!copy.StartWithWindows && copy.RefreshSeconds == 5 && copy.GpuDevice == "/gpu-nvidia/0" && copy.HorizontalOffset == -17, "settings JSON round trip");
+Check(!copy.StartWithWindows && copy.RefreshSeconds == 5 && copy.GpuDevice == "/gpu-nvidia/0" && copy.HorizontalOffset == -17 && !copy.ShowNetworkSpeed && copy.NetworkAdapter == "wifi", "settings JSON round trip");
 var temp = Directory.CreateTempSubdirectory("taskbar-monitor-tests-");
 try
 {

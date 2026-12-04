@@ -12,6 +12,7 @@ namespace TaskbarHardwareMonitor;
 public partial class OverlayWindow : Window
 {
     private SensorReading _reading;
+    private NetworkReading _networkReading;
     private AppSettings _settings = new();
 
     public OverlayWindow()
@@ -43,12 +44,22 @@ public partial class OverlayWindow : Window
         Render();
     }
 
+    public void SetNetworkReading(NetworkReading reading)
+    {
+        if (_networkReading == reading) return;
+        _networkReading = reading;
+        Render();
+    }
+
     private void Render()
     {
         var parts = ReadingFormatter.Parts(_reading, _settings.Format);
         CpuText.Text = parts.Cpu;
         GpuText.Text = parts.Gpu;
-        CpuText.FontSize = GpuText.FontSize = _settings.FontSize;
+        DownloadText.Text = $"↓ {ReadingFormatter.Speed(_networkReading.DownloadBytesPerSecond)}";
+        UploadText.Text = $"↑ {ReadingFormatter.Speed(_networkReading.UploadBytesPerSecond)}";
+        NetworkSeparator.Visibility = DownloadText.Visibility = UploadText.Visibility = _settings.ShowNetworkSpeed ? Visibility.Visible : Visibility.Collapsed;
+        CpuText.FontSize = GpuText.FontSize = NetworkSeparator.FontSize = DownloadText.FontSize = UploadText.FontSize = _settings.FontSize;
         var theme = _settings.Theme == DisplayTheme.Auto ? SystemTheme() : _settings.Theme;
         var background = theme == DisplayTheme.Light ? Colors.White : Color.FromRgb(13, 17, 23);
         Panel.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(_settings.BackgroundOpacity * 255), background.R, background.G, background.B));

@@ -6,6 +6,14 @@ public readonly record struct SensorReading(float? CpuLoad, float? CpuTemperatur
 
 public static class ReadingFormatter
 {
+    public static string Speed(double? bytesPerSecond)
+    {
+        if (bytesPerSecond is not { } value || !double.IsFinite(value) || value < 0) return "N/A";
+        if (value >= 1024 * 1024) return $"{value / (1024 * 1024):0.0} MB/s";
+        if (value >= 1024) return $"{value / 1024:0.0} KB/s";
+        return $"{value:0} B/s";
+    }
+
     public static string Number(float? value, string suffix)
         => value is { } n && float.IsFinite(n) ? $"{Math.Round(n, MidpointRounding.AwayFromZero):0}{suffix}" : "N/A";
 

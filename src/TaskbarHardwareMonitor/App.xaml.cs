@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
         _position = new TaskbarOverlayService(_overlay);
         _hardware = new HardwareMonitorService(_settings);
         _hardware.ReadingChanged += reading => Dispatcher.BeginInvoke(() => { _overlay?.SetReading(reading); UpdateOverlay(); });
+        _hardware.NetworkReadingChanged += reading => Dispatcher.BeginInvoke(() => { _overlay?.SetNetworkReading(reading); UpdateOverlay(); });
         _hardware.DevicesChanged += devices => Dispatcher.BeginInvoke(() => { _devices = devices; _settingsWindow?.UpdateDevices(devices); });
         _hardware.Error += error => Dispatcher.BeginInvoke(() => { _status = error; _settingsWindow?.SetStatus(error); });
         _hardware.Start();
@@ -94,7 +95,7 @@ public partial class App : System.Windows.Application
     private void OpenSettings()
     {
         if (_settingsWindow is not null) { _settingsWindow.Activate(); return; }
-        _settingsWindow = new SettingsWindow(_settings, SaveAndApply, () => _hardware?.Refresh(), _position?.Monitors() ?? [], _devices);
+        _settingsWindow = new SettingsWindow(_settings, SaveAndApply, () => _hardware?.Refresh(), _position?.Monitors() ?? [], _devices, NetworkMonitorService.Adapters());
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.SetStatus(_status);
         _settingsWindow.Show();

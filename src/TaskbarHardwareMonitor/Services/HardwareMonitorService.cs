@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using LibreHardwareMonitor.Hardware;
 using TaskbarHardwareMonitor.Core;
 
@@ -14,7 +15,9 @@ public sealed class HardwareMonitorService : IDisposable
     private Task? _worker;
     private volatile bool _rediscover;
     private bool _cpuTemperatureUnavailable;
+    private readonly NetworkMonitorService _network = new();
     public event Action<SensorReading>? ReadingChanged;
+    public event Action<NetworkReading>? NetworkReadingChanged;
     public event Action<IReadOnlyList<DeviceChoice>>? DevicesChanged;
     public event Action<string>? Error;
 
@@ -67,6 +70,12 @@ public sealed class HardwareMonitorService : IDisposable
                     computer = null;
                     failureCount = 0;
                 }
+            }
+            try { NetworkReadingChanged?.Invoke(_network.Read(SnapshotSettings().NetworkAdapter)); }
+            catch (Exception ex) when (ex is NetworkInformationException or InvalidOperationException)
+            {
+                NetworkReadingChanged?.Invoke(default);
+                Error?.Invoke($"Pembacaan jaringan gagal: {ex.Message}");
             }
             var interval = SnapshotSettings().RefreshSeconds * 1000;
             try { await Task.Delay(Math.Max(100, interval - (int)(Environment.TickCount64 - started)), token); }
